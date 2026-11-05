@@ -14,11 +14,11 @@
     "context7@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/context7/f8c5e7a1dcb7",
-        "version": "f8c5e7a1dcb7",
+        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/context7/a7ba5b93db0c",
+        "version": "a7ba5b93db0c",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "f8c5e7a1dcb71b10cb74586224b5401f3de5db28"
+        "gitCommitSha": "a7ba5b93db0c7c8d17f3f1d25853adca79598a1a"
       }
     ]
   }
