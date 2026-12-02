@@ -6,5 +6,13 @@
     },
     "installLocation": "/home/anders/.claude/plugins/marketplaces/claude-plugins-official",
     "lastUpdated": "1970-01-01T00:00:00.000Z"
+  },
+  "codiax-ai": {
+    "source": {
+      "source": "git",
+      "url": "git@git.codiax.se:codiax/codiax-ai.git"
+    },
+    "installLocation": "/home/anders/.claude/plugins/marketplaces/codiax-ai",
+    "lastUpdated": "1970-01-01T00:00:00.000Z"
   }
 }
