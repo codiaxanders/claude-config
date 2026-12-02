@@ -8,6 +8,7 @@
 - [Check synced memory every session](feedback_check_synced_memory_every_session.md) — read the $HOME memory index at session start regardless of cwd, don't rely on local per-cwd folder alone
 - [HANDOFF.md lifecycle](feedback_handoff_md_lifecycle.md) — it's ephemeral, auto-removed after being read; lingering presence signals a cleanup failure, not normal
 - [External editor file races](feedback_external_editor_file_races.md) — re-read files fresh right before editing if they may be open in Emacs; commit git checkpoints often
+- [Swedish PC retailers scraping](reference_swedish_pc_retailers_scraping.md) — Webhallen JSON API, Komplett shadow DOM via Chrome, which shops block curl, compare used vs new excl. VAT
 - [Re-examine diagnosis when fix fails](feedback_reexamine_diagnosis_when_fix_fails.md) — don't intensify a failed fix, re-derive root cause from the actual error/traceback first
 - [Voice dictation](user_voice_dictation.md) — Anders often dictates by voice; interpret misheard words from context, ask when meaning is unclear
 - [No SendUserFile at desk](feedback_no_sendfile_at_desk.md) — don't send renders/PDFs to chat unless asked; Anders views the PDF locally, says when he's on the phone
