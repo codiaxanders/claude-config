@@ -10,3 +10,6 @@ marketplaces/
 # Plugin directory listing cache and runtime sync markers
 plugin-directory-cache-v2.json
 synced/
+
+# Per-plugin runtime key-value store
+store/
