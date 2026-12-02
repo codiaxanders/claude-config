@@ -4,21 +4,21 @@
     "superpowers@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/superpowers/7.0.0",
-        "version": "7.0.0",
+        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/superpowers/7.0.2",
+        "version": "7.0.2",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "bb92a77741419a4ab5f06e711a283343f1ada0c3"
+        "gitCommitSha": "22f0b463e7a5e579904dd6211a520321035526f7"
       }
     ],
     "context7@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/context7/0412be76f50a",
-        "version": "0412be76f50a",
+        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/context7/9555ab2ea7f8",
+        "version": "9555ab2ea7f8",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "0412be76f50ab4f4f8abff3753efa9269fbbca5b"
+        "gitCommitSha": "9555ab2ea7f859f614e6302923fc9a4b559c3f99"
       }
     ]
   }
