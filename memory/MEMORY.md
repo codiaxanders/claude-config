@@ -25,3 +25,7 @@
 - [Ask before browser](feedback_ask_before_browser.md) — never use his Chromium (claude-in-chrome) unasked; ask first each session
 - [Write "hooks" in Swedish](swedish_term_hooks.md) — use English "hooks", not "krokar", in Swedish chat
 - [Docs describe the solution only](feedback_docs_describe_solution_only.md) — no decision logs, timelines, work history or plans; brief rationale next to the mechanism
+- [tuborg ssh -X GUI fixes](reference_tuborg_ssh_x11_gui.md) — headless tuborg: portal runtime-mask + XDG_CURRENT_DESKTOP in .bashrc; never disable session D-Bus (breaks snaps)
+- [Persist session state](feedback_persist_session_state.md) — keep findings/scripts/results in a persistent dir outside /tmp during long work, sessions can end suddenly
+- [Confirm hardware state](feedback_confirm_hardware_state.md) — "SD written" ≠ "inserted"; confirm physical state before rebooting/destructive board actions
+- [Codiax host names](reference_codiax_host_names.md) — "heineken"/"tuborg" etc. means <name>.codiax; bare names do not resolve

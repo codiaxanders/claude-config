@@ -36,4 +36,14 @@ Office test rig at Codiax, reachable from home over VPN (rig net 192.168.75.0/24
 
 Other targets: tate7 2 = Atlas demo BBB 2 (2026-11-27: boots Atlas 5.0.10 scarthgap from eMMC, RAUC A/B, IP via DHCP (192.168.75.122 until 2026-11-28, then .124; find it via the tate7 console `ip -br addr`), no DNS name, SSH `root@` without password, Python 3.12 but no cryptography/docker/package manager; not in CI or the 4G flow, free for lab work — used for SSM/Anigma native runs under /data/ssm); tate4 4 = Boundary Devices Nitrogen8M (i.MX8MQ, runs Android 8.1, console ttyTGT4), 1 BeagleBoneBlack, 2 BananaPi, 5 Surfcleaner-BBB, 7 Setek HMX. atlas-demo's CI power tests lock boards with claims named `atlas-ci-<run_id>-<board>`; locally `atlas-ci-local`.
 
+**Practical notes:**
+- Always use the full name `tateN.codiax`; the bare name does not resolve (tuborg lacks the codiax search domain). tate101 is `tate101.local`, reachable only from ws1.
+- Run `tatectl -h` (or `./tatectl.sh -h`) on a tate first if unsure of the options.
+- Use `/dev/ttyTGT*`, never the ttyUSB behind it: the numbering changes between boots.
+- Open a console port only per command and never leave a process holding it; Anders often uses the console in parallel and asks to have the port released.
+- A reboot of tate7 leaves all targets OFF; power back with `tatectl -n 1` (BBB 1) and `tatectl -r 3` (FRDM, reset only).
+- atlas-demo-bbb-1 gets its IP by DHCP and runs "OpenSSH Key Generation" on boot, so both the IP and the ssh host key can change.
+- On tate4 a long-running `serlog-imx95.py` logger (from imx95 debugging) holds the imx95 console and logs to ~/imx95-serial-*.log; parallel access works but output interleaves.
+- 2026-11-27: BBB 1 hung after a systemd shutdown/reboot (tatectl said ON, console silent, DHCP lease expired so the DNS name was gone), which failed the CI deploy/bbb job with "Could not resolve hostname". `tatectl -r 1` brought it back on slot A; the cause of the shutdown is not known.
+
 **USB-serial hang (tate4 imx8mm, FT2232 on USB port 1-1.2, 2026-11-27):** dmesg `ftdi_sio ... -110`, tate-web "Unexpected connection error". Recovered without replug, as root on tate4: `authorized` 0→1 (config failed), USBDEVFS_RESET ioctl (21780) on `/dev/bus/usb/001/<devnum>`, then `echo 1 > /sys/bus/usb/devices/1-1.2/bConfigurationValue`. Not caused by power-cycling the board (the adapter is USB-powered from the tate).
