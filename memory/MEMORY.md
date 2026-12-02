@@ -19,5 +19,9 @@
 - [Check branch before commit](check-branch-before-commit.md) — user may switch branches between turns; verify before commit/push
 - [Swedish CI terms](feedback_swedish_ci_terms.md) — say "runners", never "löparna"; keep established English CI terms in Swedish text
 - [Chat language Swedish](feedback_chat_language_swedish.md) — always reply in Swedish in chat, even after English file work
-- [Codiax TATE rig](codiax_tate_rig.md) — office test rig: tate hosts, tateusr login, tatectl + tate-web API/console, claims, Atlas board map, USB-serial recovery
+- [Codiax TATE rig](codiax_tate_rig.md) — office test rig ("the Tate Gallery"): tate hosts, tateusr login, tatectl + tate-web API/console, claims, Atlas board map, USB-serial recovery
 - [Codiax CI runners & tuborg](codiax_ci_runners_and_servers.md) — heineken/tuborg forgejo runners (capacity 4), tuborg TFTP/NFS boot server on rig net
+- [i.MX rescue station](imx-rescue-station.md) — BBB at home running uuu over SSH at imx-rescue-station.local; start with `rescue guide`
+- [Ask before browser](feedback_ask_before_browser.md) — never use his Chromium (claude-in-chrome) unasked; ask first each session
+- [Write "hooks" in Swedish](swedish_term_hooks.md) — use English "hooks", not "krokar", in Swedish chat
+- [Docs describe the solution only](feedback_docs_describe_solution_only.md) — no decision logs, timelines, work history or plans; brief rationale next to the mechanism

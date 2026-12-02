@@ -7,6 +7,8 @@ metadata:
 
 Office test rig at Codiax, reachable from home over VPN (rig net 192.168.75.0/24; VPN clients appear as 192.168.70.x). A **TATE** is a BeagleBone (Yocto, armv7) that switches power/reset for several **targets** and exposes their serial consoles. Hosts: tate4.codiax, tate5, tate6, tate7.codiax, tate8, tate11. tate101 is a different, older home setup ([[tate101-imx8mp-var-dart-target]] in the atlas-demo project memory) — not part of the office rig.
 
+**Name:** the whole office rig, with its many TATEs, is called the **Tate Gallery** (a deliberate pun; hence gallery.codiax). Use that name in docs and conversation.
+
 **Overview page:** http://gallery.codiax/ lists every tate, target id, name and last update. Each tate also has its own page http://tateN.codiax/ (target list, web terminal, API manual at /api).
 
 **Login:** `tateusr` / `tatepw` (user OK'd storing it; nothing secret on the rig). Password only, no pubkey; host keys not in known_hosts. `tateusr` is in the sudo group, same password (`echo tatepw | sudo -S -p "" ...`). No sshpass on WS1 → SSH_ASKPASS script echoing the password + `SSH_ASKPASS_REQUIRE=force DISPLAY=:0`, with `-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no`.
@@ -32,6 +34,6 @@ Office test rig at Codiax, reachable from home over VPN (rig net 192.168.75.0/24
 | imx95-19x19-verdin | atlas-demo-imx95-1.codiax | tate4 | 6 sispm | – | ttyTGT6.3 / ttyLP0 |
 | imx8mm-lpddr4-evk | atlas-demo-imx8mm-1.codiax | tate4 | 3 sispm | 11 (reset line) | ttyTGT3.2 / ttymxc1 |
 
-Other targets: tate7 2 = Atlas demo BBB 2 (2026-11-27: boots Atlas 5.0.10 scarthgap from eMMC, RAUC A/B, IP 192.168.75.122 via DHCP, no DNS name, SSH `root@` without password, Python 3.12 but no cryptography/docker/package manager; not in CI or the 4G flow, free for lab work — used for SSM/Anigma native runs under /data/ssm); tate4 4 = Boundary Devices Nitrogen8M (i.MX8MQ, runs Android 8.1, console ttyTGT4), 1 BeagleBoneBlack, 2 BananaPi, 5 Surfcleaner-BBB, 7 Setek HMX. atlas-demo's CI power tests lock boards with claims named `atlas-ci-<run_id>-<board>`; locally `atlas-ci-local`.
+Other targets: tate7 2 = Atlas demo BBB 2 (2026-11-27: boots Atlas 5.0.10 scarthgap from eMMC, RAUC A/B, IP via DHCP (192.168.75.122 until 2026-11-28, then .124; find it via the tate7 console `ip -br addr`), no DNS name, SSH `root@` without password, Python 3.12 but no cryptography/docker/package manager; not in CI or the 4G flow, free for lab work — used for SSM/Anigma native runs under /data/ssm); tate4 4 = Boundary Devices Nitrogen8M (i.MX8MQ, runs Android 8.1, console ttyTGT4), 1 BeagleBoneBlack, 2 BananaPi, 5 Surfcleaner-BBB, 7 Setek HMX. atlas-demo's CI power tests lock boards with claims named `atlas-ci-<run_id>-<board>`; locally `atlas-ci-local`.
 
 **USB-serial hang (tate4 imx8mm, FT2232 on USB port 1-1.2, 2026-11-27):** dmesg `ftdi_sio ... -110`, tate-web "Unexpected connection error". Recovered without replug, as root on tate4: `authorized` 0→1 (config failed), USBDEVFS_RESET ioctl (21780) on `/dev/bus/usb/001/<devnum>`, then `echo 1 > /sys/bus/usb/devices/1-1.2/bConfigurationValue`. Not caused by power-cycling the board (the adapter is USB-powered from the tate).
