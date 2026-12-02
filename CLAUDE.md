@@ -53,6 +53,11 @@
 
 **At the start of every session in a project directory, before doing anything else:**
 
+0. If the session context already contains the codiax plugin's stealth
+   notice, skip steps 2–4: the plugin asks the same question. Use the
+   answer to it as this session's mode: VISIBLE only after
+   `codiax-mode visible` has run, otherwise STEALTH.
+
 1. Check whether a project-specific `CLAUDE.md` or `.claude/` directory exists.
 
 2. Ask me:
