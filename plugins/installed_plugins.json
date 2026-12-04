@@ -14,11 +14,11 @@
     "context7@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/context7/e599fbcef8b3",
-        "version": "e599fbcef8b3",
+        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/context7/c80641376a68",
+        "version": "c80641376a68",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "e599fbcef8b361848e833ec5e3f5de10f450dac7"
+        "gitCommitSha": "c80641376a68572b51532626e94bc895725495a3"
       }
     ],
     "codiax@codiax-ai": [
