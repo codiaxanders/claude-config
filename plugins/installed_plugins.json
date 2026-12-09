@@ -14,11 +14,11 @@
     "context7@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/context7/48f690aaa638",
-        "version": "48f690aaa638",
+        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/context7/c089d18a459b",
+        "version": "c089d18a459b",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "48f690aaa6388514b36f28fd241e12d7b13f33c9"
+        "gitCommitSha": "c089d18a459b7dbe7f9bef0b72051eff412c5f80"
       }
     ],
     "codiax@codiax-ai": [
@@ -28,7 +28,11 @@
         "version": "0.5.1",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "1d67e81f339edee9890eea18bacf4d6e67214101"
+        "gitCommitSha": "1d67e81f339edee9890eea18bacf4d6e67214101",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./plugins/codiax"
+        }
       }
     ],
     "codiax-yocto@codiax-ai": [
@@ -38,7 +42,11 @@
         "version": "0.5.1",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "a1ec4152aa479fdafc06f2c096faceb0ed37be4d"
+        "gitCommitSha": "a1ec4152aa479fdafc06f2c096faceb0ed37be4d",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./plugins/codiax-yocto"
+        }
       }
     ],
     "atlas@codiax-ai": [
@@ -48,7 +56,11 @@
         "version": "0.3.1",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "a1ec4152aa479fdafc06f2c096faceb0ed37be4d"
+        "gitCommitSha": "a1ec4152aa479fdafc06f2c096faceb0ed37be4d",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./plugins/atlas"
+        }
       }
     ]
   }
