@@ -17,6 +17,7 @@
 - [Copy-paste commands](feedback_copy_paste_multiline_commands.md) — every pasteable line under ~70 chars, split with backslash; long one-liners break when terminal wraps
 - [Parallel agents](feedback_limit_parallel_agents.md) — no fixed cap since 2026-11-27; maximise throughput, flag runaway usage; stop all on "pausa"
 - [Check branch before commit](check-branch-before-commit.md) — user may switch branches between turns; verify before commit/push
+- [Claude chat commit identity](git-identity-claude-commits.md) — check atlas-2-docs for claude@codiax.se commits and offer to rewrite them to Anders
 - [Swedish CI terms](feedback_swedish_ci_terms.md) — say "runners", never "löparna"; keep established English CI terms in Swedish text
 - [Chat language Swedish](feedback_chat_language_swedish.md) — always reply in Swedish in chat, even after English file work
 - [Codiax TATE rig](codiax_tate_rig.md) — office test rig ("the Tate Gallery"): tate hosts, tateusr login, tatectl + tate-web API/console, claims, Atlas board map, USB-serial recovery
@@ -29,3 +30,7 @@
 - [Persist session state](feedback_persist_session_state.md) — keep findings/scripts/results in a persistent dir outside /tmp during long work, sessions can end suddenly
 - [Confirm hardware state](feedback_confirm_hardware_state.md) — "SD written" ≠ "inserted"; confirm physical state before rebooting/destructive board actions
 - [Codiax host names](reference_codiax_host_names.md) — "heineken"/"tuborg" etc. means <name>.codiax; bare names do not resolve
+- [UI labels in English](feedback_ui_labels_in_english.md) — click-paths use the English UI labels (Forgejo is in English); text around them in Swedish
+- [Status as table](feedback_status_as_table.md) — status updates and summaries go in a neat table, not running text
+- [Subagent model choice](feedback_subagent_model_choice.md) — Opus default; Claude picks Fable itself for the hardest review seats
+- [Split agent work for tokens](feedback_split_agent_work.md) — default: chunk big packages into sequential fresh agents with a ledger handover; state split + token estimate up front

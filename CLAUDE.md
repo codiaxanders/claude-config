@@ -24,6 +24,15 @@
 - When in doubt about intent, ask before acting.
 - Do not auto-accept or auto-run anything that modifies git history, deletes files, or touches credentials.
 
+## Splitting larger jobs to save tokens
+
+- Whenever a job looks larger or longer than a handful of steps (a multi-task package, a long review, a plan with many steps), check whether it can be split into sequential parts without losing quality. A quick size check may be done with the cheapest model.
+- If it can, propose the split before starting: the parts (roughly 4–7 tasks each), and an estimated token cost with and without splitting.
+- Each part runs in a fresh agent and stops at a clean boundary (work committed or saved, affected tests green, linters clean).
+- Hand over in writing: a ledger file outside the working tree with completed parts, decisions and the interfaces the next part needs, not the conversation history.
+- Only the last part runs the full, expensive verification.
+- Do not split when the parts would have to re-read so much that the saving disappears, or when splitting would hurt quality; say so instead.
+
 ## Code style
 
 - Write clean, readable code that a human will maintain.
