@@ -14,15 +14,11 @@
     "context7@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/context7/13c93bde72a6",
-        "version": "13c93bde72a6",
+        "installPath": "/home/anders/.claude/plugins/cache/claude-plugins-official/context7/c9308d8f85c0",
+        "version": "c9308d8f85c0",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "13c93bde72a6000000000ed99c47d5c4a1b42566",
-        "entryDeclarations": {
-          "strict": true,
-          "relativeSource": "./external_plugins/context7"
-        }
+        "gitCommitSha": "c9308d8f85c0000000000306169ea874f7e130b8"
       }
     ],
     "codiax@codiax-ai": [
@@ -32,11 +28,7 @@
         "version": "0.5.1",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "1d67e81f339edee9890eea18bacf4d6e67214101",
-        "entryDeclarations": {
-          "strict": true,
-          "relativeSource": "./plugins/codiax"
-        }
+        "gitCommitSha": "1d67e81f339edee9890eea18bacf4d6e67214101"
       }
     ],
     "codiax-yocto@codiax-ai": [
@@ -46,11 +38,7 @@
         "version": "0.5.1",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "a1ec4152aa479fdafc06f2c096faceb0ed37be4d",
-        "entryDeclarations": {
-          "strict": true,
-          "relativeSource": "./plugins/codiax-yocto"
-        }
+        "gitCommitSha": "a1ec4152aa479fdafc06f2c096faceb0ed37be4d"
       }
     ],
     "atlas@codiax-ai": [
@@ -60,11 +48,7 @@
         "version": "0.3.1",
         "installedAt": "1970-01-01T00:00:00.000Z",
         "lastUpdated": "1970-01-01T00:00:00.000Z",
-        "gitCommitSha": "a1ec4152aa479fdafc06f2c096faceb0ed37be4d",
-        "entryDeclarations": {
-          "strict": true,
-          "relativeSource": "./plugins/atlas"
-        }
+        "gitCommitSha": "a1ec4152aa479fdafc06f2c096faceb0ed37be4d"
       }
     ]
   }
