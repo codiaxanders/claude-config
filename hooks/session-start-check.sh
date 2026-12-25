@@ -9,6 +9,7 @@ set -uo pipefail
 REPO_DIR="$HOME/github/codiaxanders/claude-config"
 notes=()
 warnings=()
+plugin_files=("plugins/installed_plugins.json" "plugins/known_marketplaces.json")
 
 emit() {
     local summary="claude-config: "
@@ -61,6 +62,10 @@ sync_state() {
 if git -C "$REPO_DIR" fetch --quiet 2>/dev/null; then
     case "$(sync_state)" in
         behind)
+            # Local plugin-manifest churn would block the fast-forward and
+            # the auto-commit below never runs while behind, so drop it.
+            git -C "$REPO_DIR" restore --staged --worktree \
+                "${plugin_files[@]}" 2>/dev/null
             if git -C "$REPO_DIR" pull --ff-only --quiet 2>/dev/null; then
                 notes+=("pulled latest")
             else
@@ -81,7 +86,6 @@ else
     warnings+=("setup.sh failed — see /tmp/claude-config-setup.log")
 fi
 
-plugin_files=("plugins/installed_plugins.json" "plugins/known_marketplaces.json")
 other_dirty=()
 plugin_dirty=()
 while IFS= read -r line; do
