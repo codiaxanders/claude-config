@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""List Claude Code sessions on all hosts and restart the ones that died.
+
+A session is "running" while its claude process lives, "ended" when it was
+closed on purpose, and "dead" when the host rebooted or the connection
+dropped without the session ending. One session per directory counts: the
+newest one started there.
+
+The hosts are listed in session-hosts at the top of this repository. Other
+hosts are asked over ssh, which runs this script there with --local-json.
+"""
+
+import argparse
+import glob
+import json
+import os
+import re
+import shlex
+import socket
+import subprocess
+import sys
+import time
+
+REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+HOSTS_FILE = os.path.join(REPO, "session-hosts")
+CLAUDE_DIR = os.path.expanduser("~/.claude")
+REGISTRY = os.path.join(CLAUDE_DIR, "session-registry.jsonl")
+SSH_TIMEOUT = 20
+
+
+def this_host():
+    return socket.gethostname().split(".")[0]
+
+
+def remote_path(path):
+    """Path on another host, assuming the same layout under the home directory."""
+    home = os.path.expanduser("~")
+    if path.startswith(home + "/"):
+        return "~/" + shlex.quote(os.path.relpath(path, home))
+    return shlex.quote(path)
+
+
+def read_hosts():
+    hosts = []
+    with open(HOSTS_FILE, encoding="utf-8") as f:
+        for line in f:
+            fields = line.split("#", 1)[0].split()
+            if fields:
+                hosts.append((fields[0], fields[1] if len(fields) > 1 else fields[0]))
+    return hosts
+
+
+def live_sessions():
+    """Sessions whose claude process is still running, keyed by cwd."""
+    live = {}
+    for path in glob.glob(os.path.join(CLAUDE_DIR, "sessions", "*.json")):
+        try:
+            with open(path, encoding="utf-8") as f:
+                info = json.load(f)
+        except (OSError, ValueError):
+            continue
+        pid = info.get("pid")
+        if pid and os.path.exists(f"/proc/{pid}") and info.get("cwd"):
+            live[info["cwd"]] = info
+    return live
+
+
+def registry_sessions():
+    """The newest registered session in each directory, keyed by cwd."""
+    sessions = {}
+    if not os.path.exists(REGISTRY):
+        return sessions
+    with open(REGISTRY, encoding="utf-8") as f:
+        for line in f:
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            cwd = entry.get("cwd")
+            if not cwd:
+                continue
+            current = sessions.get(cwd)
+            if entry["event"] == "start":
+                if current and current["session_id"] == entry["session_id"]:
+                    current.update(ts=entry["ts"], ended=False)
+                else:
+                    sessions[cwd] = dict(entry, ended=False)
+            elif current and current["session_id"] == entry["session_id"]:
+                current.update(ended=True, end_ts=entry["ts"])
+    return sessions
+
+
+def prompt_text(entry):
+    """The text the developer typed, or "" for tool results and command output."""
+    content = (entry.get("message") or {}).get("content")
+    if isinstance(content, list):
+        content = " ".join(c.get("text", "") for c in content
+                           if isinstance(c, dict) and c.get("type") == "text")
+    if not isinstance(content, str) or content.lstrip().startswith("<"):
+        return ""
+    return " ".join(content.split())
+
+
+def transcript_info(path):
+    """Last activity time, title and last prompt of a transcript."""
+    if not path or not os.path.exists(path):
+        return None, "", ""
+    title = ""
+    custom = ""
+    prompt = ""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if '-title"' not in line and '"type":"user"' not in line:
+                continue
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            kind = entry.get("type")
+            if kind == "custom-title":
+                custom = entry.get("customTitle", "")
+            elif kind == "ai-title":
+                title = entry.get("aiTitle", "")
+            elif kind == "user" and not entry.get("isMeta"):
+                prompt = prompt_text(entry) or prompt
+    return int(os.path.getmtime(path)), custom or title, prompt
+
+
+def transcript_for(cwd, session_id):
+    project = os.path.join(CLAUDE_DIR, "projects", re.sub(r"[^A-Za-z0-9]", "-", cwd))
+    return os.path.join(project, f"{session_id}.jsonl")
+
+
+def local_sessions(days, show_ended):
+    host = this_host()
+    live = live_sessions()
+    rows = []
+    cutoff = time.time() - days * 86400
+    registered = registry_sessions()
+    for cwd in sorted(set(registered) | set(live)):
+        reg = registered.get(cwd)
+        info = live.get(cwd)
+        if info:
+            state = "running"
+            session_id = info.get("sessionId")
+            name = info.get("name") or (reg or {}).get("name", "")
+        else:
+            state = "ended" if reg["ended"] else "dead"
+            session_id = reg["session_id"]
+            name = reg.get("name", "")
+        transcript = (reg or {}).get("transcript") if reg and reg["session_id"] == session_id else None
+        transcript = transcript or transcript_for(cwd, session_id)
+        active, title, prompt = transcript_info(transcript)
+        active = active or (reg or {}).get("ts") or int(time.time())
+        if state == "ended" and not show_ended:
+            continue
+        if state != "running" and active < cutoff:
+            continue
+        rows.append({
+            "host": host,
+            "state": state,
+            "name": name or f"{host}_{os.path.basename(cwd)}",
+            "cwd": cwd,
+            "session_id": session_id,
+            "active": active,
+            "title": title,
+            "last_prompt": prompt,
+            "resumable": os.path.exists(transcript),
+        })
+    return rows
+
+
+def ask_host(target, days, show_ended):
+    cmd = f"{remote_path(os.path.realpath(__file__))} --local-json --days {days}"
+    if show_ended:
+        cmd += " --all"
+    try:
+        out = subprocess.run(
+            ["ssh", "-o", f"ConnectTimeout={SSH_TIMEOUT}", target, cmd],
+            capture_output=True, text=True, timeout=SSH_TIMEOUT * 3, check=True,
+        ).stdout
+        return json.loads(out), None
+    except subprocess.TimeoutExpired:
+        return [], "no answer"
+    except subprocess.CalledProcessError as e:
+        return [], (e.stderr.strip().splitlines() or [f"ssh exit {e.returncode}"])[-1]
+    except ValueError:
+        return [], "unreadable answer"
+
+
+def all_sessions(days, show_ended, only_host):
+    me = this_host()
+    rows = []
+    for name, target in read_hosts():
+        if only_host and name != only_host:
+            continue
+        if name == me:
+            rows += [dict(r, target=None) for r in local_sessions(days, show_ended)]
+            continue
+        found, error = ask_host(target, days, show_ended)
+        if error:
+            print(f"{name}: {error}", file=sys.stderr)
+        rows += [dict(r, target=target) for r in found]
+    return rows
+
+
+def shorten(text, width):
+    return text if len(text) <= width else text[:width - 1] + "…"
+
+
+def print_table(rows):
+    if not rows:
+        print("No sessions.")
+        return
+    order = {"dead": 0, "running": 1, "ended": 2}
+    rows.sort(key=lambda r: (order[r["state"]], r["host"], r["name"]))
+    width = max(len(r["name"]) for r in rows)
+    for r in rows:
+        when = time.strftime("%Y-%m-%d %H:%M", time.localtime(r["active"]))
+        title = r["title"] if r["title"] != r["name"] else ""
+        print(f"{r['state']:<8} {r['name']:<{width}}  {when}  {title}")
+        print(f"{'':<8} {r['cwd']}")
+        if r.get("last_prompt"):
+            print(f"{'':<8} > {shorten(r['last_prompt'], 100)}")
+
+
+def restore(rows, names):
+    dead = [r for r in rows if r["state"] == "dead"]
+    if names:
+        dead = [r for r in dead if r["name"] in names]
+        missing = set(names) - {r["name"] for r in dead}
+        for name in sorted(missing):
+            print(f"{name}: no dead session with that name", file=sys.stderr)
+    if not dead:
+        print("Nothing to restore.")
+        return 0
+    cs = os.path.join(REPO, "bin", "cs")
+    status = 0
+    for r in dead:
+        if not r["resumable"]:
+            print(f"{r['name']}: no transcript to resume, skipped", file=sys.stderr)
+            continue
+        if r["target"]:
+            cmd = (f"cd {shlex.quote(r['cwd'])} && {remote_path(cs)} --detach "
+                   f"--resume {shlex.quote(r['session_id'])}")
+            result = subprocess.run(["ssh", "-o", f"ConnectTimeout={SSH_TIMEOUT}",
+                                     r["target"], cmd], check=False)
+        else:
+            result = subprocess.run([cs, "--detach", "--resume", r["session_id"]],
+                                    cwd=r["cwd"], check=False)
+        if result.returncode:
+            status = 1
+            print(f"{r['name']}: restart failed", file=sys.stderr)
+        else:
+            print(f"{r['name']}: restarted on {r['host']}")
+    return status
+
+
+def last_id(cwd):
+    """Print the session id to resume in cwd, if its transcript is still there.
+
+    Fails if a session already runs in cwd: resuming it a second time would
+    give two processes writing the same transcript.
+    """
+    dirs = (cwd, os.path.realpath(cwd))
+    live = live_sessions()
+    for d in dirs:
+        if d in live:
+            print(f"cs-list: a session already runs in {d} (pid {live[d]['pid']})",
+                  file=sys.stderr)
+            return 3
+    registered = registry_sessions()
+    for d in dirs:
+        reg = registered.get(d)
+        if reg:
+            transcript = reg.get("transcript") or transcript_for(d, reg["session_id"])
+            if os.path.exists(transcript):
+                print(reg["session_id"])
+            break
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser.add_argument("--all", action="store_true", help="also list ended sessions")
+    parser.add_argument("--days", type=int, default=14,
+                        help="skip sessions idle longer than this (default 14)")
+    parser.add_argument("--host", help="ask only this host")
+    parser.add_argument("--restore", nargs="*", metavar="NAME",
+                        help="restart dead sessions (all, or the ones named)")
+    parser.add_argument("--json", action="store_true", help="print JSON")
+    parser.add_argument("--local-json", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--last-id", metavar="DIR", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+
+    if args.last_id:
+        return last_id(args.last_id)
+    if args.local_json:
+        json.dump(local_sessions(args.days, args.all), sys.stdout)
+        return 0
+    rows = all_sessions(args.days, args.all, args.host)
+    if args.restore is not None:
+        return restore(rows, args.restore)
+    if args.json:
+        json.dump(rows, sys.stdout, indent=1, ensure_ascii=False)
+        print()
+    else:
+        print_table(rows)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

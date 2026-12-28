@@ -75,6 +75,19 @@ make_symlink "$REPO_DIR/templates"      "$CLAUDE_DIR/templates"
 make_symlink "$REPO_DIR/plugins"        "$CLAUDE_DIR/plugins"
 make_symlink "$REPO_DIR/commands"       "$CLAUDE_DIR/commands"
 
+# ── Session commands ──────────────────────────────────────────────────────────
+# cs starts a named, remotely controllable session in screen; cs-list lists
+# and restarts sessions on all hosts in session-hosts.
+
+section "Session commands"
+mkdir -p "$HOME/.local/bin"
+for cmd in cs cs-list; do
+    chmod +x "$REPO_DIR/bin/$cmd"
+    make_symlink "$REPO_DIR/bin/$cmd" "$HOME/.local/bin/$cmd"
+done
+chmod +x "$REPO_DIR/hooks/session-registry.py"
+command -v screen &>/dev/null || warn "screen not installed: sudo apt install screen"
+
 # ── Personal memory sync ──────────────────────────────────────────────────────
 # Auto-memory is stored per project directory, keyed by the cwd path with
 # slashes replaced by dashes. This only syncs the memory created while running

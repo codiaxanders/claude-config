@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Start or resume a Claude Code session for the current directory, named
+# <host>_<directory>, with Remote Control on, inside a screen session of
+# the same name so it outlives a dropped connection.
+#
+#   cs               attach to it if it runs, else resume the last session
+#                    here, else start a new one
+#   cs --new         start a new session even if there is one to resume
+#   cs --detach      start it in the background (cs-list --restore)
+#   cs --resume ID   resume that session
+#   cs -- ARGS       pass ARGS on to claude
+#
+# Leave screen without stopping the session: Ctrl-a d. Back: cs or
+# screen -x <name>.
+set -euo pipefail
+
+PATH="$HOME/.local/bin:$PATH"
+bindir=$(dirname "$(realpath "$0")")
+name="$(hostname -s)_$(basename "$PWD")"
+new=false
+detach=false
+id=""
+
+while (($#)); do
+  case $1 in
+    --new) new=true ;;
+    --detach) detach=true ;;
+    --resume)
+      id=${2:?--resume needs a session id}
+      shift
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -h | --help)
+      sed -n '2,14s/^# \{0,1\}//p' "$0"
+      exit 0
+      ;;
+    *)
+      echo "cs: unknown option $1" >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
+
+running() {
+  screen -ls | awk -v n="$name" 'sub(/^[0-9]+\./, "", $1) && $1 == n { f = 1 } END { exit !f }'
+}
+
+if running; then
+  if $detach; then
+    echo "cs: $name is already running" >&2
+    exit 0
+  fi
+  exec screen -x "$name"
+fi
+
+if [[ -z $id ]] && ! $new; then
+  # Exits non-zero, with a message, if a session already runs here
+  # outside screen.
+  id=$("$bindir/cs-list" --last-id "$PWD")
+fi
+
+args=(--remote-control "$name" --name "$name")
+if [[ -n $id ]]; then
+  args=(--resume "$id" "${args[@]}")
+fi
+export CC_SESSION_NAME=$name
+
+if ! $detach; then
+  exec screen -S "$name" claude "${args[@]}" "$@"
+fi
+
+screen -dmS "$name" claude "${args[@]}" "$@"
+sleep 5
+if ! running; then
+  echo "cs: $name stopped right after starting" >&2
+  exit 1
+fi

@@ -1,0 +1,8 @@
+# Hosts cs-list asks for Claude Code sessions: name (hostname -s) and
+# ssh target. The host it runs on is read locally. ws1 is reached from the
+# office through a jump host: give it an alias with ProxyJump in
+# ~/.ssh/config and put that alias here.
+ws1       ws1
+tuborg    tuborg.codiax
+heineken  heineken.codiax
+erdinger  erdinger.codiax

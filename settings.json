@@ -54,6 +54,11 @@
             "type": "command",
             "command": "bash ~/.claude/hooks/session-start-handoff-check.sh 2>/dev/null",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/session-registry.py 2>/dev/null",
+            "timeout": 5
           }
         ]
       }
@@ -74,6 +79,17 @@
           {
             "type": "command",
             "command": "~/.claude/hooks/tts-speak.py"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/session-registry.py 2>/dev/null",
+            "timeout": 5
           }
         ]
       }
